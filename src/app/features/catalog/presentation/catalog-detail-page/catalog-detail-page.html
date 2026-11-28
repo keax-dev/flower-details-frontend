@@ -16,28 +16,7 @@
     } @else if (product(); as item) {
       <div class="row g-4 g-lg-5 mt-2">
         <div class="col-12 col-lg-7">
-          <div class="catalog-detail__media">
-            @if (selectedImage(); as image) {
-              <img [alt]="item.title + ', imagen ' + (selectedImageIndex() + 1)" [ngSrc]="image.url" class="catalog-detail__image" fill priority />
-            } @else {
-              <div aria-hidden="true" class="catalog-detail__placeholder">Flower Details</div>
-            }
-          </div>
-          @if (item.images.length > 1) {
-            <div aria-label="Imágenes del producto" class="catalog-detail__thumbnails mt-3" role="group">
-              @for (image of item.images; track image.id; let index = $index) {
-                <button
-                  (click)="selectImage(index)"
-                  [attr.aria-label]="'Ver imagen ' + (index + 1) + ' de ' + item.images.length"
-                  [attr.aria-pressed]="selectedImageIndex() === index"
-                  class="catalog-detail__thumbnail"
-                  type="button"
-                >
-                  <img [alt]="''" [ngSrc]="image.url" fill />
-                </button>
-              }
-            </div>
-          }
+          <app-image-carousel [images]="item.images" [label]="item.title" [priority]="true" />
         </div>
         <div class="col-12 col-lg-5">
           <p class="catalog-detail__category mb-2">{{ item.category.title }}</p>
@@ -45,6 +24,13 @@
           <p class="catalog-detail__price mb-4">{{ item.price | currency: 'USD' }}</p>
           <h2 class="catalog-detail__section-title mb-3">Descripción</h2>
           <div [innerHTML]="item.description" class="catalog-detail__description"></div>
+
+          @if (productUrl(); as url) {
+            <div aria-label="Compartir producto" class="d-flex flex-wrap gap-2 mt-4" role="group">
+              <app-facebook-share [url]="url" />
+              <app-whatsapp-share [url]="url" [title]="item.title" />
+            </div>
+          }
 
           @if (user()?.role === 'CUSTOMER') {
             <form (submit)="$event.preventDefault(); addToCart()" class="catalog-detail__cart-form mt-4">

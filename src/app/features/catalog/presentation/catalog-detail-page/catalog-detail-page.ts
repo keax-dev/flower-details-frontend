@@ -1,4 +1,4 @@
-import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
+import { CurrencyPipe, DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,10 +12,13 @@ import { AuthService } from '@features/auth/application/auth.service';
 import { CartApiService } from '@features/cart/services/cart-api.service';
 import { CatalogApiService } from '@features/catalog/services/catalog-api.service';
 import { Product } from '@features/product/models/product.model';
+import { FacebookShare } from '@shared/presentation/facebook-share/facebook-share';
+import { ImageCarousel } from '@shared/presentation/image-carousel/image-carousel';
+import { WhatsappShare } from '@shared/presentation/whatsapp-share/whatsapp-share';
 
 @Component({
   selector: 'app-catalog-detail-page',
-  imports: [CurrencyPipe, FontAwesomeModule, NgOptimizedImage, ReactiveFormsModule, RouterLink],
+  imports: [CurrencyPipe, FacebookShare, FontAwesomeModule, ImageCarousel, ReactiveFormsModule, RouterLink, WhatsappShare],
   templateUrl: './catalog-detail-page.html',
   styleUrl: './catalog-detail-page.css',
 })
@@ -27,12 +30,15 @@ export class CatalogDetailPage {
   private readonly cartApi = inject(CartApiService);
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
   private productSubscription?: Subscription;
   private productId: number | null = null;
 
   protected readonly product = signal<Product | null>(null);
-  protected readonly selectedImageIndex = signal(0);
-  protected readonly selectedImage = computed(() => this.product()?.images[this.selectedImageIndex()] ?? null);
+  protected readonly productUrl = computed(() => {
+    const product = this.product();
+    return product === null ? null : new URL(`catalog/${product.id}`, this.document.baseURI).href;
+  });
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly canRetry = signal(false);
@@ -56,10 +62,6 @@ export class CatalogDetailPage {
       this.productId = rawId !== null && Number.isSafeInteger(id) && id > 0 ? id : null;
       this.loadProduct();
     });
-  }
-
-  protected selectImage(index: number): void {
-    this.selectedImageIndex.set(index);
   }
 
   protected retry(): void {
@@ -92,7 +94,6 @@ export class CatalogDetailPage {
   private loadProduct(): void {
     this.productSubscription?.unsubscribe();
     this.product.set(null);
-    this.selectedImageIndex.set(0);
     this.errorMessage.set(null);
     this.canRetry.set(false);
     this.addSuccess.set(false);

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const PRODUCT = {
@@ -75,6 +76,7 @@ test('a visitor can filter the public catalog and view a product', async ({ page
   await expect(page).toHaveURL(/\/catalog\/1$/);
   await expect(page.getByRole('heading', { level: 1, name: PRODUCT.title })).toBeVisible();
   await expect(page.getByText('Doce rosas rojas')).toBeVisible();
+  await expect(page.getByText('No hay imágenes disponibles.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Volver al catálogo' })).toBeVisible();
 });
 
@@ -165,10 +167,102 @@ test('displays product photos with varied aspect ratios without image warnings',
   );
 
   await page.goto('/catalog');
-  const cardImage = page.getByRole('img', { name: PRODUCT.title });
+  const cardImage = page.getByRole('img', { name: `${PRODUCT.title}, imagen 1` });
   await expect.poll(() => cardImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(626);
   await page.getByRole('link', { name: `Ver detalle de ${PRODUCT.title}` }).click();
   const detailImage = page.getByRole('img', { name: `${PRODUCT.title}, imagen 1` });
   await expect.poll(() => detailImage.evaluate((image: HTMLImageElement) => image.naturalHeight)).toBe(543);
+  await expect(page.getByRole('button', { name: 'Imagen siguiente' })).toHaveCount(0);
   expect(imageWarnings).toEqual([]);
+});
+
+test('product carousel supports every image, keyboard navigation and mobile accessibility', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const images = [1, 2, 3].map((id) => ({ id, url: `/api/product-images/${id}.svg` }));
+  await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: {} }));
+  await page.route('**/api/products/1', (route) => route.fulfill({ json: { ...PRODUCT, images } }));
+  await page.route('**/api/product-images/*.svg', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="green"/></svg>',
+    }),
+  );
+  await page.goto('/catalog/1');
+  const carousel = page.getByRole('region', { name: PRODUCT.title });
+  const next = carousel.getByRole('button', { name: 'Imagen siguiente' });
+  await expect(carousel.getByText('Imagen 1 de 3', { exact: true })).toBeVisible();
+  await next.click();
+  await expect(carousel.getByRole('img', { name: `${PRODUCT.title}, imagen 2` })).toHaveAttribute('src', images[1].url);
+  await expect(next).toBeFocused();
+  await next.press('ArrowRight');
+  await expect(carousel.getByText('Imagen 3 de 3', { exact: true })).toBeVisible();
+  await next.press('ArrowRight');
+  await expect(carousel.getByText('Imagen 1 de 3', { exact: true })).toBeVisible();
+  await next.press('ArrowLeft');
+  await expect(carousel.getByText('Imagen 3 de 3', { exact: true })).toBeVisible();
+  await carousel.getByRole('button', { name: 'Ver imagen 2 de 3' }).click();
+  await expect(carousel.getByRole('button', { name: 'Ver imagen 2 de 3' })).toHaveAttribute('aria-pressed', 'true');
+  await carousel.getByRole('button', { name: 'Imagen anterior' }).click();
+  await expect(carousel.getByText('Imagen 1 de 3', { exact: true })).toBeVisible();
+
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(results.violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  expect(pageErrors).toEqual([]);
+});
+
+test('catalog carousels load additional original images only when navigated', async ({ page }) => {
+  const imageRequests: string[] = [];
+  const products = Array.from({ length: 12 }, (_, index) => ({
+    ...PRODUCT,
+    id: index + 1,
+    title: `Arreglo ${index + 1}`,
+    images: [1, 2, 3].map((image) => ({ id: image, url: `/api/product-images/product-${index + 1}-${image}.svg` })),
+  }));
+  await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: {} }));
+  await page.route('**/api/categories?**', (route) => route.fulfill({ json: { items: [], page: 0, size: 100, totalElements: 0, totalPages: 0 } }));
+  await page.route('**/api/products?**', (route) =>
+    route.fulfill({ json: { items: products, page: 0, size: 12, totalElements: 12, totalPages: 1 } }),
+  );
+  await page.route('**/api/product-images/*.svg', (route) => {
+    imageRequests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="green"/></svg>',
+    });
+  });
+
+  await page.goto('/catalog');
+  const firstCarousel = page.getByRole('region', { name: 'Arreglo 1', exact: true });
+  await firstCarousel.scrollIntoViewIfNeeded();
+  const firstImage = firstCarousel.getByRole('img');
+  await expect.poll(() => firstImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(600);
+  await expect(page.locator('app-image-carousel img')).toHaveCount(12);
+  await expect(page.locator('app-image-carousel img[loading="lazy"]')).toHaveCount(12);
+  await expect(page.getByRole('group', { name: 'Seleccionar imagen' })).toHaveCount(0);
+  expect(imageRequests.every((url) => url.endsWith('-1.svg'))).toBe(true);
+
+  const secondImageResponse = page.waitForResponse('**/api/product-images/product-1-2.svg');
+  await firstCarousel.getByRole('button', { name: 'Imagen siguiente' }).click();
+  await secondImageResponse;
+  await expect(firstImage).toHaveAttribute('src', products[0].images[1].url);
+  await expect(firstImage).toHaveClass(/image-carousel__image--loaded/);
+  await expect(firstImage).toHaveCSS('animation-name', /carousel-image-fade-in$/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(firstImage).toHaveCSS('animation-name', 'none');
+  expect(imageRequests.filter((url) => !url.endsWith('-1.svg'))).toEqual(['/api/product-images/product-1-2.svg']);
+  await expect(page.getByRole('region', { name: 'Arreglo 2', exact: true }).getByText('Imagen 1 de 3', { exact: true })).toBeVisible();
+  await firstCarousel.getByRole('button', { name: 'Imagen anterior' }).click();
+  await expect(firstImage).toHaveAttribute('src', products[0].images[0].url);
+
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(results.violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
 });

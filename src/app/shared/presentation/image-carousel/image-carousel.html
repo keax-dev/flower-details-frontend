@@ -1,0 +1,54 @@
+<section
+  [attr.aria-label]="label()"
+  (keydown.arrowLeft)="$event.preventDefault(); move(-1)"
+  (keydown.arrowRight)="$event.preventDefault(); move(1)"
+  aria-roledescription="carrusel"
+  class="image-carousel"
+  [class.image-carousel--compact]="compact()"
+  tabindex="0"
+>
+  <div class="image-carousel__viewport">
+    @for (image of activeImages(); track image.url) {
+      <div [attr.aria-label]="'Imagen ' + (selectedIndex() + 1) + ' de ' + images().length" aria-roledescription="diapositiva" role="group">
+        <img
+          [alt]="image.alt ?? label() + ', imagen ' + (selectedIndex() + 1)"
+          [ngSrc]="image.url"
+          [priority]="priority()"
+          (load)="imageLoaded.set(true)"
+          [class.image-carousel__image--loaded]="imageLoaded()"
+          fill
+          class="image-carousel__image"
+        />
+      </div>
+    } @empty {
+      <p class="image-carousel__empty">No hay imágenes disponibles.</p>
+    }
+  </div>
+
+  @if (images().length > 1) {
+    <div class="image-carousel__controls">
+      <button (click)="move(-1)" aria-label="Imagen anterior" class="image-carousel__arrow" type="button">
+        <span aria-hidden="true">←</span>
+      </button>
+      <p aria-live="polite" aria-atomic="true" class="image-carousel__counter">Imagen {{ selectedIndex() + 1 }} de {{ images().length }}</p>
+      <button (click)="move(1)" aria-label="Imagen siguiente" class="image-carousel__arrow" type="button">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    @if (!compact()) {
+      <div aria-label="Seleccionar imagen" class="image-carousel__thumbnails" role="group">
+        @for (image of images(); track $index; let index = $index) {
+          <button
+            (click)="select(index)"
+            [attr.aria-label]="'Ver imagen ' + (index + 1) + ' de ' + images().length"
+            [attr.aria-pressed]="selectedIndex() === index"
+            class="image-carousel__thumbnail"
+            type="button"
+          >
+            <img alt="" [ngSrc]="image.url" fill />
+          </button>
+        }
+      </div>
+    }
+  }
+</section>

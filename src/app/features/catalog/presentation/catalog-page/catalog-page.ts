@@ -1,4 +1,4 @@
-import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,13 +17,14 @@ import { CatalogFilters } from '@features/catalog/models/catalog-filters.model';
 import { CatalogApiService } from '@features/catalog/services/catalog-api.service';
 import { Product } from '@features/product/models/product.model';
 import { PageResponse } from '@shared/domain/pagination/page-response.model';
+import { ImageCarousel } from '@shared/presentation/image-carousel/image-carousel';
 import { validatePriceRange } from '@shared/validation/range-validators';
 
 const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-catalog-page',
-  imports: [CurrencyPipe, FontAwesomeModule, NgOptimizedImage, ReactiveFormsModule, RouterLink],
+  imports: [CurrencyPipe, FontAwesomeModule, ImageCarousel, ReactiveFormsModule, RouterLink],
   templateUrl: './catalog-page.html',
   styleUrl: './catalog-page.css',
 })

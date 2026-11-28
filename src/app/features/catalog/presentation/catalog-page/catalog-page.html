@@ -125,13 +125,7 @@
           @for (product of products(); track product.id) {
             <div class="col-12 col-sm-6 col-xl-4">
               <article class="catalog-page__card h-100 rounded-4 shadow-sm">
-                <div class="catalog-page__media">
-                  @if (product.images[0]; as image) {
-                    <img [alt]="product.title" [ngSrc]="image.url" class="catalog-page__image" fill />
-                  } @else {
-                    <div aria-hidden="true" class="catalog-page__placeholder">Flower Details</div>
-                  }
-                </div>
+                <app-image-carousel [images]="product.images" [label]="product.title" [compact]="true" />
                 <div class="catalog-page__card-body">
                   <p class="catalog-page__category mb-2">{{ product.category.title }}</p>
                   <h3 class="catalog-page__product-title mb-2">{{ product.title }}</h3>

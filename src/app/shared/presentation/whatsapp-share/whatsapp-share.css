@@ -1,0 +1,37 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.whatsapp-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #128c4a;
+  border-radius: var(--bs-border-radius, 0.375rem);
+  background: #128c4a;
+  color: #fff;
+  text-decoration: none;
+}
+
+.whatsapp-share:hover {
+  border-color: #0c6b38;
+  background: #0c6b38;
+  color: #fff;
+}
+
+.whatsapp-share:focus-visible {
+  outline: 3px solid #173427;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .whatsapp-share {
+    transition:
+      background-color 180ms ease-out,
+      border-color 180ms ease-out;
+  }
+}
