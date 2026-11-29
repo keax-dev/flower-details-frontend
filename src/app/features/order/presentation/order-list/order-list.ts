@@ -9,6 +9,7 @@ import { finalize, Subscription } from 'rxjs';
 
 import { resolveApiErrorMessage } from '@core/http/utils/api-error';
 import { NotificationService } from '@core/notification/notification.service';
+import { AuthService } from '@features/auth/application/auth.service';
 import { FULFILLMENT_TYPE_OPTIONS, fulfillmentTypeLabel, ORDER_STATUS_OPTIONS, orderStatusLabel } from '@features/order/models/order-status.config';
 import { FulfillmentType } from '@features/order/models/fulfillment-type.model';
 import { OrderQuery } from '@features/order/models/order-query.model';
@@ -27,6 +28,7 @@ const PAGE_SIZE = 10;
   styleUrl: './order-list.css',
 })
 export class OrderList {
+  private readonly authService = inject(AuthService);
   private readonly orderApiService = inject(OrderApiService);
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
@@ -47,6 +49,11 @@ export class OrderList {
   protected readonly faRotateLeft = faRotateLeft;
   protected readonly statusOptions = ORDER_STATUS_OPTIONS;
   protected readonly fulfillmentTypeOptions = FULFILLMENT_TYPE_OPTIONS;
+  protected readonly currentUser = this.authService.user;
+  protected readonly canViewOperatorName = computed(() => {
+    const role = this.currentUser()?.role;
+    return role === 'ADMIN' || role === 'OPERATOR';
+  });
   protected readonly currentPage = computed(() => this.pageResponse()?.page ?? 0);
   protected readonly hasPreviousPage = computed(() => this.currentPage() > 0);
   protected readonly hasNextPage = computed(() => {

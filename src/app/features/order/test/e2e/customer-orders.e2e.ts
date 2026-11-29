@@ -96,7 +96,7 @@ test('a customer filters, tracks and cancels a generated order', async ({ page }
   await page.goto('/my-orders');
   await expect(page.getByRole('heading', { name: 'Mis pedidos' })).toBeVisible();
   await expect(page.getByText('Página 1 de 2')).toBeVisible();
-  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Página siguiente' }).click();
   await expect(page.getByText('Página 2 de 2')).toBeVisible();
 
   await page.getByRole('searchbox', { name: 'Buscar' }).fill(' FD-42 ');
@@ -112,7 +112,7 @@ test('a customer filters, tracks and cancels a generated order', async ({ page }
   await page.getByRole('button', { name: 'Aplicar filtros' }).click();
   expect(Object.fromEntries(new URL((await filteredRequest).url()).searchParams)).toMatchObject({
     page: '0',
-    size: '10',
+    size: '5',
     q: 'FD-42',
     status: 'GENERATED',
     fulfillmentType: 'DELIVERY',

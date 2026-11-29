@@ -108,6 +108,51 @@
   font-weight: 700;
 }
 
+.customer-orders .pagination {
+  gap: 0.4rem;
+}
+
+.customer-orders .page-item .page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  height: 2.6rem;
+  padding: 0.5rem;
+  border: 1px solid #c8d7cc;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: #41664e;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.customer-orders .page-item:not(.active):not(.disabled) .page-link:hover {
+  border-color: #8faf98;
+  background: #e8f1e9;
+  color: #173427;
+}
+
+.customer-orders .page-item.active .page-link {
+  border-color: #146c43;
+  background: #146c43;
+  color: #fff;
+  box-shadow: 0 0.2rem 0.6rem rgb(20 108 67 / 22%);
+}
+
+.customer-orders .page-item.disabled .page-link,
+.customer-orders .page-link:disabled {
+  border-color: #dbe6dd;
+  background: #f1f7f2;
+  color: #8ba092;
+  opacity: 1;
+}
+
+.customer-orders .page-link:focus-visible {
+  outline: 3px solid rgb(20 108 67 / 35%);
+  outline-offset: 2px;
+}
+
 @media (max-width: 575.98px) {
   .customer-orders__card {
     flex-direction: column;

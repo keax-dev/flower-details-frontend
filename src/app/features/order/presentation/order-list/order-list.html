@@ -126,6 +126,7 @@
           <th scope="col">Contacto</th>
           <th scope="col">Entrega</th>
           <th scope="col">Estado</th>
+          <th scope="col">Responsable</th>
           <th class="text-end" scope="col">Total</th>
           <th class="text-end" scope="col">Acciones</th>
         </tr>
@@ -133,7 +134,7 @@
       <tbody>
         @if (isLoading()) {
           <tr>
-            <td class="order-list__empty" colspan="6">Cargando pedidos...</td>
+            <td class="order-list__empty" colspan="7">Cargando pedidos...</td>
           </tr>
         } @else {
           @for (order of orders(); track order.id) {
@@ -150,8 +151,17 @@
               <td>{{ fulfillmentTypeLabel(order.fulfillmentType) }}</td>
               <td>
                 <span [class]="'order-list__status order-list__status--' + order.status.toLowerCase()">{{ orderStatusLabel(order.status) }}</span>
-                @if (order.assignedOperatorId !== null) {
+              </td>
+              <td>
+                @if (order.assignedOperator; as operator) {
+                  @if (canViewOperatorName() && operator.name) {
+                    <p class="mb-0">{{ operator.name }}</p>
+                  }
                   <small class="order-list__secondary d-block">Operador #{{ order.assignedOperatorId }}</small>
+                } @else if (order.assignedOperatorId !== null) {
+                  <small class="order-list__secondary d-block">Operador #{{ order.assignedOperatorId }}</small>
+                } @else {
+                  <small class="order-list__secondary">Sin asignar</small>
                 }
               </td>
               <td class="text-end fw-semibold">{{ order.total | currency: 'USD' }}</td>
@@ -169,7 +179,7 @@
             </tr>
           } @empty {
             <tr>
-              <td class="order-list__empty" colspan="6">No hay pedidos que coincidan con los filtros.</td>
+              <td class="order-list__empty" colspan="7">No hay pedidos que coincidan con los filtros.</td>
             </tr>
           }
         }

@@ -123,14 +123,37 @@
         @if (response.totalPages > 1) {
           <nav aria-label="Paginación de mis pedidos" class="d-flex align-items-center justify-content-between flex-wrap gap-3 mt-4">
             <p class="customer-orders__count mb-0">Página {{ response.page + 1 }} de {{ response.totalPages }}</p>
-            <div class="d-flex gap-2">
-              <button (click)="previousPage()" [disabled]="!hasPreviousPage() || isLoading()" class="btn btn-outline-dark" type="button">
-                <fa-icon [icon]="faArrowLeft" aria-hidden="true" /> Anterior
-              </button>
-              <button (click)="nextPage()" [disabled]="!hasNextPage() || isLoading()" class="btn btn-outline-dark" type="button">
-                Siguiente <fa-icon [icon]="faArrowRight" aria-hidden="true" />
-              </button>
-            </div>
+            <ul class="pagination mb-0">
+              <li class="page-item" [class.disabled]="!hasPreviousPage() || isLoading()">
+                <button
+                  (click)="previousPage()"
+                  [disabled]="!hasPreviousPage() || isLoading()"
+                  aria-label="Página anterior"
+                  class="page-link"
+                  type="button"
+                >
+                  <fa-icon [icon]="faArrowLeft" aria-hidden="true" />
+                </button>
+              </li>
+              @for (page of visiblePages(); track page) {
+                <li class="page-item" [class.active]="page === currentPage()">
+                  <button
+                    (click)="goToPage(page)"
+                    [attr.aria-current]="page === currentPage() ? 'page' : null"
+                    [disabled]="isLoading()"
+                    class="page-link"
+                    type="button"
+                  >
+                    {{ page + 1 }}
+                  </button>
+                </li>
+              }
+              <li class="page-item" [class.disabled]="!hasNextPage() || isLoading()">
+                <button (click)="nextPage()" [disabled]="!hasNextPage() || isLoading()" aria-label="Página siguiente" class="page-link" type="button">
+                  <fa-icon [icon]="faArrowRight" aria-hidden="true" />
+                </button>
+              </li>
+            </ul>
           </nav>
         }
       }

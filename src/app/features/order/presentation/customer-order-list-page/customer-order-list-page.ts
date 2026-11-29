@@ -16,7 +16,7 @@ import { OrderApiService } from '@features/order/services/order-api.service';
 import { PageResponse } from '@shared/domain/pagination/page-response.model';
 import { validateDateRange } from '@shared/validation/range-validators';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 @Component({
   selector: 'app-customer-order-list-page',
@@ -49,6 +49,15 @@ export class CustomerOrderListPage {
   protected readonly hasNextPage = computed(() => {
     const response = this.pageResponse();
     return response !== null && response.page + 1 < response.totalPages;
+  });
+  protected readonly visiblePages = computed(() => {
+    const response = this.pageResponse();
+    if (response === null) return [];
+
+    const totalPages = response.totalPages;
+    const start = Math.max(0, Math.min(response.page - 2, totalPages - 5));
+    const end = Math.min(totalPages, start + 5);
+    return Array.from({ length: end - start }, (_, index) => start + index);
   });
   protected readonly filterForm = this.formBuilder.group(
     {
@@ -105,6 +114,10 @@ export class CustomerOrderListPage {
 
   protected nextPage(): void {
     if (this.hasNextPage() && !this.isLoading()) this.loadOrders(this.currentPage() + 1);
+  }
+
+  protected goToPage(page: number): void {
+    if (page !== this.currentPage() && !this.isLoading()) this.loadOrders(page);
   }
 
   protected retry(): void {
