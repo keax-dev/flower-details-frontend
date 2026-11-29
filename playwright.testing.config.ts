@@ -18,6 +18,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
+  // The deployed flow includes asset downloads and multiple round trips to the VPS.
+  timeout: 180_000,
+  expect: { timeout: 20_000 },
   use: {
     baseURL: origin.origin,
     ignoreHTTPSErrors,

@@ -12,6 +12,7 @@ const USER = {
 };
 
 async function mockCsrfToken(page: Page): Promise<void> {
+  await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: {} }));
   await page.route('**/api/auth/csrf', (route) => route.fulfill({ json: { headerName: 'X-XSRF-TOKEN', token: 'test-token' } }));
 }
 
