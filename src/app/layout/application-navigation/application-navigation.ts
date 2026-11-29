@@ -1,5 +1,6 @@
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter, finalize, map } from 'rxjs';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -53,7 +54,7 @@ const NAVIGATION_BY_ROLE: Readonly<Record<UserRole, readonly NavigationItem[]>> 
 
 @Component({
   selector: 'app-application-navigation',
-  imports: [FontAwesomeModule, NzButtonModule, RouterLink, RouterLinkActive],
+  imports: [FontAwesomeModule, NgOptimizedImage, NzButtonModule, RouterLink, RouterLinkActive],
   templateUrl: './application-navigation.html',
   styleUrl: './application-navigation.css',
 })

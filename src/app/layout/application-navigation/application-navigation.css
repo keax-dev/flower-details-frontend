@@ -30,6 +30,17 @@
   font-weight: 600;
 }
 
+.application-navigation__logo {
+  flex: 0 0 3rem;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid rgb(255 255 255 / 72%);
+  border-radius: 50%;
+  box-shadow: 0 0.1875rem 0.5rem rgb(0 0 0 / 22%);
+  object-fit: cover;
+  object-position: center;
+}
+
 .application-navigation__content,
 .application-navigation__links,
 .application-navigation__account {

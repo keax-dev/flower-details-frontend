@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { NotificationService } from '@core/notification/notification.service';
+import { CategoryApiService } from '@features/category/services/category-api.service';
 import { Product } from '@features/product/models/product.model';
 import { ProductPage } from '@features/product/presentation/product-page/product-page';
+import { ProductApiService } from '@features/product/services/product-api.service';
+import { of } from 'rxjs';
 
 const PRODUCT: Product = {
   id: 1,
@@ -16,10 +20,25 @@ const PRODUCT: Product = {
 
 describe('ProductPage', () => {
   async function createComponent() {
-    await TestBed.configureTestingModule({ imports: [ProductPage] })
-      .overrideComponent(ProductPage, { set: { template: '', imports: [] } })
-      .compileComponents();
-    return TestBed.createComponent(ProductPage).componentInstance;
+    await TestBed.configureTestingModule({
+      imports: [ProductPage],
+      providers: [
+        {
+          provide: ProductApiService,
+          useValue: {
+            listForManagement: vi.fn(() => of({ items: [], page: 0, size: 10, totalElements: 0, totalPages: 0 })),
+            create: vi.fn(),
+            update: vi.fn(),
+            delete: vi.fn(),
+          },
+        },
+        { provide: CategoryApiService, useValue: { listAll: vi.fn(() => of([])), listAllForAdministration: vi.fn(() => of([])) } },
+        { provide: NotificationService, useValue: { success: vi.fn(), error: vi.fn(), errorApi: vi.fn(), warning: vi.fn() } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ProductPage);
+    fixture.detectChanges();
+    return fixture.componentInstance;
   }
 
   it('opens the form for a new product', async () => {

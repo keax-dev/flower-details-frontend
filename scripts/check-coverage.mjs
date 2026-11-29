@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 const summaryUrl = new URL('../coverage/flower-details-frontend/coverage-summary.json', import.meta.url);
-const minimums = { statements: 55, branches: 60, functions: 60, lines: 60 };
+const minimums = { statements: 85, branches: 85, functions: 85, lines: 85 };
 
 let summary;
 try {

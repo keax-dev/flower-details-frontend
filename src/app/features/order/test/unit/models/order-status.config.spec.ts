@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { nextOrderStatus, orderStatusLabel } from '@features/order/models/order-status.config';
+import { fulfillmentTypeLabel, nextOrderStatus, orderStatusLabel } from '@features/order/models/order-status.config';
 
 describe('order status configuration', () => {
   it('follows the pickup order workflow', () => {
@@ -19,5 +19,12 @@ describe('order status configuration', () => {
     expect(nextOrderStatus('DELIVERED', 'DELIVERY')).toBeNull();
     expect(nextOrderStatus('CANCELLED', 'PICKUP')).toBeNull();
     expect(orderStatusLabel('READY_FOR_DELIVERY')).toBe('Listo para Entrega');
+  });
+
+  it('labels fulfillment types and preserves unknown values defensively', () => {
+    expect(fulfillmentTypeLabel('PICKUP')).toBe('Retiro en Local');
+    expect(fulfillmentTypeLabel('DELIVERY')).toBe('Entrega a Domicilio');
+    expect(orderStatusLabel('UNKNOWN' as never)).toBe('UNKNOWN');
+    expect(fulfillmentTypeLabel('UNKNOWN' as never)).toBe('UNKNOWN');
   });
 });

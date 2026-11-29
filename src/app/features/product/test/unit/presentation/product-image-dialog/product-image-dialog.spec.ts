@@ -81,6 +81,23 @@ describe('ProductImageDialog', () => {
     expect(productApiService.uploadImages).not.toHaveBeenCalled();
   });
 
+  it('does not upload when there are no queued files or an upload is already in progress', async () => {
+    const { fixture, notificationService, productApiService } = await createComponent();
+
+    fixture.componentInstance['saveImages']();
+    fixture.componentInstance['isUploading'].set(true);
+    fixture.componentInstance['saveImages']();
+
+    expect(notificationService.warning).toHaveBeenCalledWith('Selecciona al menos una imagen para guardar.');
+    expect(productApiService.uploadImages).not.toHaveBeenCalled();
+  });
+
+  it('does not attempt a download when the queued entry has no browser file', async () => {
+    const { fixture } = await createComponent();
+
+    expect(() => fixture.componentInstance['downloadImage']({ uid: 'missing', name: 'missing.png' } as NzUploadFile)).not.toThrow();
+  });
+
   it('sends every queued image when the user saves', async () => {
     const { fixture, notificationService, productApiService } = await createComponent();
     const image = selectedImage();

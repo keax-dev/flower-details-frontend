@@ -17,7 +17,7 @@
       </div>
     } @else if (order(); as currentOrder) {
       <header class="customer-order__header mt-3">
-        <p class="customer-order__eyebrow mb-2">Flower Details</p>
+        <p class="customer-order__eyebrow mb-2">ALX Garden</p>
         <h1 class="customer-order__title mb-2">Pedido {{ currentOrder.orderNumber }}</h1>
         <p class="customer-order__meta mb-2">Realizado el {{ currentOrder.createdAt | date: 'dd/MM/yyyy, HH:mm' }}</p>
         <p class="customer-order__status mb-0">
@@ -50,7 +50,7 @@
                     <img [alt]="item.productTitle" [ngSrc]="imageUrl" class="customer-order__image" fill />
                   </div>
                 } @else {
-                  <div aria-hidden="true" class="customer-order__placeholder">Flower Details</div>
+                  <div aria-hidden="true" class="customer-order__placeholder">ALX Garden</div>
                 }
                 <div class="customer-order__item-description">
                   <p class="customer-order__item-title mb-1">{{ item.productTitle }}</p>

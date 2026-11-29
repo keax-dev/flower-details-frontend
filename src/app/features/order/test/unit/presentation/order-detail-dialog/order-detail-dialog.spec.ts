@@ -66,6 +66,49 @@ async function createComponent(role: 'ADMIN' | 'OPERATOR' = 'ADMIN') {
 }
 
 describe('OrderDetailDialog', () => {
+  it('renders order details, management actions and audit history for an administrator', async () => {
+    const { fixture } = await createComponent();
+    fixture.componentRef.setInput('isOpen', true);
+    fixture.componentInstance['order'].set({
+      ...ORDER,
+      deliveryAddress: 'Av. Principal 123',
+      additionalInstructions: 'Llamar antes de llegar',
+      items: [{ id: 1, productId: 2, productTitle: 'Rosas', productImageUrl: null, quantity: 2, unitPrice: 10, subtotal: 20 }],
+    });
+    fixture.componentInstance['operators'].set([
+      {
+        id: 5,
+        personId: 11,
+        names: 'Luis',
+        lastNames: 'Flores',
+        email: 'luis@example.com',
+        phone: '0999999999',
+        role: 'OPERATOR',
+        active: true,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
+    ]);
+    fixture.componentInstance['auditTrail'].set([
+      {
+        id: 1,
+        actorUserId: 1,
+        action: 'STATUS_CHANGED',
+        previousStatus: 'GENERATED',
+        currentStatus: 'ASSIGNED',
+        details: 'Asignado al operador',
+        createdAt: '2026-01-01T00:00:00Z',
+      },
+    ]);
+
+    fixture.detectChanges();
+
+    expect(document.body.textContent).toContain('Detalle');
+    expect(document.body.textContent).toContain('Llamar antes de llegar');
+    expect(document.body.textContent).toContain('Rosas');
+    expect(document.body.textContent).toContain('Asignado al operador');
+  });
+
   it('loads the order, audit trail and active operators when an administrator opens it', async () => {
     const { fixture, operatorApiService, orderApiService } = await createComponent();
     fixture.componentInstance['loadOrder'](ORDER.id);
