@@ -1,4 +1,5 @@
 import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -25,7 +26,7 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register-page',
-  imports: [FontAwesomeModule, NzButtonModule, NzInputModule, ReactiveFormsModule, RouterLink],
+  imports: [FontAwesomeModule, NgOptimizedImage, NzButtonModule, NzInputModule, ReactiveFormsModule, RouterLink],
   templateUrl: './register-page.html',
   styleUrls: ['../login-page/login-page.css', './register-page.css'],
 })

@@ -23,55 +23,16 @@
   max-width: 40rem;
 }
 
-.login-page__flower-mark {
-  position: relative;
-  width: 4rem;
-  height: 4rem;
-  margin-bottom: 2.5rem;
-}
-
-.login-page__flower-mark span,
-.login-page__flower-mark i {
-  position: absolute;
+.login-page__brand-logo {
   display: block;
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 2.5rem;
+  border: 3px solid rgb(255 255 255 / 82%);
   border-radius: 50%;
-}
-
-.login-page__flower-mark span {
-  width: 2rem;
-  height: 2rem;
-  background-color: var(--color-primary);
-}
-
-.login-page__flower-mark span:nth-child(1) {
-  top: 0;
-  left: 1rem;
-  opacity: 0.8;
-}
-
-.login-page__flower-mark span:nth-child(2) {
-  top: 1rem;
-  right: 0;
-  opacity: 0.7;
-}
-
-.login-page__flower-mark span:nth-child(3) {
-  bottom: 0;
-  left: 1rem;
-  opacity: 0.6;
-}
-
-.login-page__flower-mark span:nth-child(4) {
-  top: 1rem;
-  left: 0;
-}
-
-.login-page__flower-mark i {
-  top: 1.375rem;
-  left: 1.375rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  background-color: #f0b64d;
+  box-shadow: 0 0.5rem 1.25rem rgb(23 52 39 / 20%);
+  object-fit: cover;
+  object-position: center;
 }
 
 .login-page__eyebrow {

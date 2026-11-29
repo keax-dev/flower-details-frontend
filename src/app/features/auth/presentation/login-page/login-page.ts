@@ -1,5 +1,6 @@
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faRightToBracket } from '@fortawesome/free-solid-svg-icons';
@@ -13,7 +14,7 @@ import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-login-page',
-  imports: [FontAwesomeModule, NzButtonModule, NzInputModule, ReactiveFormsModule, RouterLink],
+  imports: [FontAwesomeModule, NgOptimizedImage, NzButtonModule, NzInputModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login-page.html',
   styleUrl: './login-page.css',
 })
