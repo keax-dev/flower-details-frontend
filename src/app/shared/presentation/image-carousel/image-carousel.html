@@ -27,11 +27,11 @@
 
   @if (images().length > 1) {
     <div class="image-carousel__controls">
-      <button (click)="move(-1)" aria-label="Imagen anterior" class="image-carousel__arrow" type="button">
+      <button (click)="move(-1)" aria-label="Imagen anterior" class="btn btn-outline-success" type="button">
         <span aria-hidden="true">←</span>
       </button>
-      <p aria-live="polite" aria-atomic="true" class="image-carousel__counter">Imagen {{ selectedIndex() + 1 }} de {{ images().length }}</p>
-      <button (click)="move(1)" aria-label="Imagen siguiente" class="image-carousel__arrow" type="button">
+      <p aria-live="polite" aria-atomic="true" class="image-carousel__counter">{{ selectedIndex() + 1 }} de {{ images().length }}</p>
+      <button (click)="move(1)" aria-label="Imagen siguiente" class="btn btn-outline-success" type="button">
         <span aria-hidden="true">→</span>
       </button>
     </div>
