@@ -2,7 +2,7 @@
   <div class="container-fluid cart-page__container">
     <header class="cart-page__header d-flex justify-content-between align-items-end flex-wrap gap-3">
       <div>
-        <p class="cart-page__eyebrow mb-2">ALX Garden</p>
+        <p class="cart-page__eyebrow mb-2">Flower Lex</p>
         <h1 #cartTitle class="cart-page__title mb-0" tabindex="-1">Tu carrito</h1>
       </div>
       <a class="cart-page__catalog-link" routerLink="/catalog">Seguir explorando el catálogo</a>
@@ -39,7 +39,7 @@
                       @if (item.product.imageUrl; as imageUrl) {
                         <img [alt]="item.product.title" [ngSrc]="imageUrl" class="cart-page__image" fill />
                       } @else {
-                        <div aria-hidden="true" class="cart-page__placeholder">ALX Garden</div>
+                        <div aria-hidden="true" class="cart-page__placeholder">Flower Lex</div>
                       }
                     </div>
                     <div class="cart-page__item-content">

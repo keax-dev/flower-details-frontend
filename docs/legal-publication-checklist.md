@@ -1,6 +1,6 @@
 # Revisión previa a la publicación de documentos legales
 
-Las páginas `/legal/terms` y `/legal/privacy` reflejan los datos y la operación comunicados por ALX GARDEN el 22 de octubre de 2026. Son textos de trabajo y requieren revisión jurídica y operativa antes de publicarse como documentos definitivos.
+Las páginas `/legal/terms` y `/legal/privacy` reflejan los datos y la operación comunicados por Flower Lex el 22 de octubre de 2026. Son textos de trabajo y requieren revisión jurídica y operativa antes de publicarse como documentos definitivos.
 
 Las entregas a domicilio las realiza el propio local, sin repartidores externos. Si ese proceso cambia, se deberán actualizar los documentos y revisar los requisitos de comunicación de datos antes de compartir información con un tercero.
 
