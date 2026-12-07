@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faCartPlus, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+import { faCartPlus, faCopy, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { finalize, Subscription } from 'rxjs';
 
 import { resolveApiErrorMessage } from '@core/http/utils/api-error';
@@ -24,6 +24,7 @@ import { WhatsappShare } from '@shared/presentation/whatsapp-share/whatsapp-shar
 })
 export class CatalogDetailPage {
   protected readonly faCartPlus = faCartPlus;
+  protected readonly faCopy = faCopy;
   protected readonly faRotateRight = faRotateRight;
   private readonly route = inject(ActivatedRoute);
   private readonly catalogApi = inject(CatalogApiService);
@@ -35,13 +36,14 @@ export class CatalogDetailPage {
   private productId: number | null = null;
 
   protected readonly product = signal<Product | null>(null);
-  protected readonly productUrl = computed(() => {
+  protected readonly shareUrl = computed(() => {
     const product = this.product();
-    return product === null ? null : new URL(`catalog/${product.id}`, this.document.baseURI).href;
+    return product === null ? null : new URL(`share/products/${product.id}`, this.document.baseURI).href;
   });
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly canRetry = signal(false);
+  protected readonly shareMessage = signal<string | null>(null);
   protected readonly user = this.authService.user;
   protected readonly quantity = new FormControl(1, {
     nonNullable: true,
@@ -91,6 +93,19 @@ export class CatalogDetailPage {
       });
   }
 
+  protected async copyShareLink(url: string): Promise<void> {
+    try {
+      const clipboard = this.document.defaultView?.navigator.clipboard;
+      if (clipboard === undefined) {
+        throw new Error('Clipboard API no disponible');
+      }
+      await clipboard.writeText(url);
+      this.shareMessage.set('Enlace copiado.');
+    } catch {
+      this.shareMessage.set('No se pudo copiar el enlace. Selecciónalo desde la barra de direcciones.');
+    }
+  }
+
   private loadProduct(): void {
     this.productSubscription?.unsubscribe();
     this.product.set(null);
@@ -98,6 +113,7 @@ export class CatalogDetailPage {
     this.canRetry.set(false);
     this.addSuccess.set(false);
     this.addError.set(null);
+    this.shareMessage.set(null);
     this.quantity.reset(1);
 
     if (this.productId === null) {

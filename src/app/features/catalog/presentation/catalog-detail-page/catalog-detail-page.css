@@ -64,6 +64,11 @@
   overflow-wrap: anywhere;
 }
 
+.catalog-detail__share-message {
+  color: #41664e;
+  font-size: 0.9375rem;
+}
+
 .catalog-detail__cart-form {
   display: flex;
   align-items: end;
