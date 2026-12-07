@@ -47,13 +47,8 @@ test('a visitor can filter the public catalog and view a product', async ({ page
 
   await page.getByLabel('Buscar').fill(' rosas ');
   await page.getByLabel('Categoría').selectOption('2');
-  await page.getByLabel('Precio mínimo').fill('60');
-  await page.getByLabel('Precio máximo').fill('50');
   await page.getByLabel('Ordenar por').selectOption('price');
   await page.getByLabel('Dirección').selectOption('asc');
-  await page.getByRole('button', { name: 'Aplicar' }).click();
-  await expect(page.getByText('El máximo debe ser mayor o igual al mínimo.')).toBeVisible();
-  await page.getByLabel('Precio mínimo').fill('0');
 
   const filteredRequest = page.waitForRequest(
     (request) => new URL(request.url()).pathname === '/api/products' && new URL(request.url()).searchParams.has('q'),
@@ -65,8 +60,6 @@ test('a visitor can filter the public catalog and view a product', async ({ page
     size: '12',
     q: 'rosas',
     categoryId: '2',
-    minPrice: '0',
-    maxPrice: '50',
     sortBy: 'price',
     direction: 'asc',
   });

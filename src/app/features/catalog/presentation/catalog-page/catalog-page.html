@@ -1,7 +1,7 @@
 <main class="catalog-page py-4 py-md-5">
   <div class="container-fluid catalog-page__container">
     <header class="catalog-page__header">
-      <p class="catalog-page__eyebrow mb-2">ALX Garden</p>
+      <p class="catalog-page__eyebrow mb-2">Flower Lex</p>
       <h1 class="catalog-page__title mb-2">Catálogo floral</h1>
       <p class="catalog-page__intro mb-0">Encuentra el arreglo ideal para cada ocasión.</p>
     </header>
@@ -29,7 +29,7 @@
               type="search"
             />
           </div>
-          <div class="col-12 col-md-6 col-xl-4">
+          <div class="col-12 col-md-6 col-xl-3">
             <label class="form-label" for="catalog-category">Categoría</label>
             <select class="form-select" formControlName="categoryId" id="catalog-category">
               <option value="">Todas las categorías</option>
@@ -39,46 +39,6 @@
             </select>
           </div>
           <div class="col-12 col-sm-6 col-xl-2">
-            <label class="form-label" for="catalog-min-price">Precio mínimo</label>
-            <input
-              [attr.aria-invalid]="filterForm.controls.minPrice.invalid && filterForm.controls.minPrice.touched"
-              [attr.aria-describedby]="
-                filterForm.controls.minPrice.invalid && filterForm.controls.minPrice.touched ? 'catalog-min-price-error' : null
-              "
-              class="form-control"
-              formControlName="minPrice"
-              id="catalog-min-price"
-              min="0"
-              step="0.01"
-              type="number"
-            />
-            @if (filterForm.controls.minPrice.invalid && filterForm.controls.minPrice.touched) {
-              <p class="invalid-feedback d-block mb-0" id="catalog-min-price-error">Ingresa un precio no negativo.</p>
-            }
-          </div>
-          <div class="col-12 col-sm-6 col-xl-2">
-            <label class="form-label" for="catalog-max-price">Precio máximo</label>
-            <input
-              [attr.aria-invalid]="
-                (filterForm.controls.maxPrice.invalid || filterForm.hasError('priceRange')) && filterForm.controls.maxPrice.touched
-              "
-              [attr.aria-describedby]="
-                (filterForm.controls.maxPrice.invalid || filterForm.hasError('priceRange')) && filterForm.controls.maxPrice.touched
-                  ? 'catalog-max-price-error'
-                  : null
-              "
-              class="form-control"
-              formControlName="maxPrice"
-              id="catalog-max-price"
-              min="0"
-              step="0.01"
-              type="number"
-            />
-            @if ((filterForm.controls.maxPrice.invalid || filterForm.hasError('priceRange')) && filterForm.controls.maxPrice.touched) {
-              <p class="invalid-feedback d-block mb-0" id="catalog-max-price-error">El máximo debe ser mayor o igual al mínimo.</p>
-            }
-          </div>
-          <div class="col-12 col-sm-6 col-xl-3">
             <label class="form-label" for="catalog-sort">Ordenar por</label>
             <select class="form-select" formControlName="sortBy" id="catalog-sort">
               <option value="createdAt">Más recientes</option>
@@ -86,7 +46,7 @@
               <option value="price">Precio</option>
             </select>
           </div>
-          <div class="col-12 col-sm-6 col-xl-3">
+          <div class="col-12 col-sm-6 col-xl-2">
             <label class="form-label" for="catalog-direction">Dirección</label>
             <select class="form-select" formControlName="direction" id="catalog-direction">
               <option value="desc">Descendente</option>
@@ -126,12 +86,12 @@
             <div class="col-12 col-sm-6 col-xl-4">
               <article class="catalog-page__card h-100 rounded-4 shadow-sm">
                 <app-image-carousel [images]="product.images" [label]="product.title" [compact]="true" />
-                <div class="catalog-page__card-body">
+                <a [routerLink]="['/catalog', product.id]" class="catalog-page__card-body">
                   <p class="catalog-page__category mb-2">{{ product.category.title }}</p>
                   <h3 class="catalog-page__product-title mb-2">{{ product.title }}</h3>
                   <p class="catalog-page__price mb-3">{{ product.price | currency: 'USD' }}</p>
                   <div class="catalog-page__actions">
-                    <a [routerLink]="['/catalog', product.id]" class="catalog-page__detail-link">Ver detalle de {{ product.title }}</a>
+                    <button type="button" class="btn btn-link text-start text-success">Ver detalles</button>
                     @if (user()?.role === 'CUSTOMER') {
                       <form (submit)="$event.preventDefault(); addToCart(product, quantityInput)" class="catalog-page__purchase" novalidate>
                         <div>
@@ -170,7 +130,7 @@
                       </form>
                     }
                   </div>
-                </div>
+                </a>
               </article>
             </div>
           } @empty {

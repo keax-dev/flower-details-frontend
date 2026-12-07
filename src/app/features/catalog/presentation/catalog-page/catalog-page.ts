@@ -18,7 +18,6 @@ import { CatalogApiService } from '@features/catalog/services/catalog-api.servic
 import { Product } from '@features/product/models/product.model';
 import { PageResponse } from '@shared/domain/pagination/page-response.model';
 import { ImageCarousel } from '@shared/presentation/image-carousel/image-carousel';
-import { validatePriceRange } from '@shared/validation/range-validators';
 
 const PAGE_SIZE = 12;
 
@@ -65,12 +64,9 @@ export class CatalogPage {
     {
       q: ['', [Validators.maxLength(120)]],
       categoryId: [''],
-      minPrice: [null as number | null, [Validators.min(0)]],
-      maxPrice: [null as number | null, [Validators.min(0)]],
       sortBy: ['createdAt' as 'createdAt' | 'title' | 'price'],
       direction: ['desc' as 'asc' | 'desc'],
     },
-    { validators: validatePriceRange },
   );
 
   constructor() {
@@ -87,8 +83,6 @@ export class CatalogPage {
     this.appliedFilters = {
       ...(value.q.trim() && { q: value.q.trim() }),
       ...(value.categoryId && { categoryId: Number(value.categoryId) }),
-      ...(value.minPrice !== null && { minPrice: value.minPrice }),
-      ...(value.maxPrice !== null && { maxPrice: value.maxPrice }),
       sortBy: value.sortBy,
       direction: value.direction,
     };
@@ -96,7 +90,7 @@ export class CatalogPage {
   }
 
   protected clearFilters(): void {
-    this.filterForm.reset({ q: '', categoryId: '', minPrice: null, maxPrice: null, sortBy: 'createdAt', direction: 'desc' });
+    this.filterForm.reset({ q: '', categoryId: '', sortBy: 'createdAt', direction: 'desc' });
     this.appliedFilters = {};
     this.loadProducts();
   }
